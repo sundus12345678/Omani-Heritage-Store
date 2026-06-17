@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="{{lang | default('ar')}}" dir="{{'rtl' if lang=='ar' else 'ltr'}}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if lang == 'ar' %}الدفع الآمن - سوق عمان{% else %}Secure Checkout - Oman Market{% endif %}</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root {
+            --oman-red: #8B0000;
+            --gold: #C5A059;
+            --sand: #FDF5E6;
+            --dark-wood: #3E2723;
+            --card-bg: linear-gradient(135deg, #8B0000 0%, #4a0000 100%);
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--sand);
+            background-image: url('https://www.transparenttextures.com/patterns/arabesque.png');
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 900px;
+        }
+
+        /* 💳 شكل البطاقة البنكية المتفاعل */
+        .card-visual {
+            width: 350px;
+            height: 210px;
+            border-radius: 22px;
+            padding: 25px;
+            color: white;
+            background: var(--card-bg);
+            box-shadow: 0 18px 40px rgba(139, 0, 0, 0.35);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--gold);
+            transition: transform 0.4s ease;
+        }
+
+        .card-visual::before {
+            content: "BANK MUSCAT / OMAN";
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 12px;
+            opacity: 0.8;
+            font-weight: bold;
+        }
+
+        .chip {
+            width: 50px;
+            height: 38px;
+            background: linear-gradient(135deg, #f1c40f 0%, #c5a059 100%);
+            border-radius: 8px;
+            margin-bottom: 35px;
+            position: relative;
+        }
+
+        .card-number-display {
+            font-size: 22px;
+            letter-spacing: 3px;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 25px;
+            display: block;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .card-info-row {
+            display: flex;
+            justify-content: space-between;
+            text-transform: uppercase;
+            font-size: 13px;
+        }
+
+        /* 🧾 حاوية الفورم */
+        .form-box {
+            background: white;
+            padding: 35px;
+            border-radius: 25px;
+            width: 380px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border: 1px solid rgba(197,160,89,0.3);
+        }
+
+        h3 {
+            margin-top: 0;
+            color: var(--oman-red);
+            font-family: 'Amiri', serif;
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 25px;
+        }
+
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: bold; color: var(--dark-wood); }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1.5px solid #eee;
+            border-radius: 12px;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--gold);
+            outline: none;
+            background: #fffcf5;
+        }
+
+        .pay-btn {
+            background: var(--oman-red);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+            box-shadow: 0 8px 20px rgba(139, 0, 0, 0.2);
+        }
+
+        .pay-btn:hover {
+            background: var(--gold);
+            transform: translateY(-2px);
+        }
+
+        .total-badge {
+            background: #fff5f5;
+            color: var(--oman-red);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+            border: 1px dashed var(--oman-red);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- المعاينة الحية للبطاقة -->
+        <div class="card-visual">
+            <div class="chip"></div>
+            <div class="card-number-display" id="cardNumDisp">**** **** **** ****</div>
+            <div class="card-info-row">
+                <div>
+                    <small style="font-size: 8px; display: block; opacity: 0.7;">CARD HOLDER</small>
+                    <span id="cardNameDisp">CHOOSE NAME</span>
+                </div>
+                <div>
+                    <small style="font-size: 8px; display: block; opacity: 0.7;">EXPIRES</small>
+                    <span id="cardDateDisp">MM/YY</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- فورم الدفع -->
+        <div class="form-box">
+            <h3>{% if lang == 'ar' %}الدفع الآمن 💳{% else %}Secure Payment 💳{% endif %}</h3>
+            
+            <div class="total-badge">
+                {% if lang == 'ar' %}المبلغ الإجمالي:{% else %}Total Amount:{% endif %} 
+                <span style="font-size: 20px;">{{ total | default('0') }} OMR</span>
+            </div>
+
+            <div class="input-group">
+                <label>{% if lang == 'ar' %}اسم صاحب البطاقة{% else %}Card Holder Name{% endif %}</label>
+                <input type="text" id="cardName" placeholder="Ahmed Al Balushi" oninput="updateCard()">
+            </div>
+
+            <div class="input-group">
+                <label>{% if lang == 'ar' %}رقم البطاقة{% else %}Card Number{% endif %}</label>
+                <input type="text" id="cardNum" maxlength="19" placeholder="1234 5678 1234 5678" oninput="formatCardNumber(this); updateCard();">
+            </div>
+
+            <div style="display: flex; gap: 15px;">
+                <div class="input-group" style="flex: 2;">
+                    <label>{% if lang == 'ar' %}تاريخ الانتهاء{% else %}Expiry Date{% endif %}</label>
+                    <input type="text" id="cardDate" placeholder="MM/YY" maxlength="5" oninput="updateCard()">
+                </div>
+                <div class="input-group" style="flex: 1;">
+                    <label>CVV</label>
+                    <input type="password" id="cvv" maxlength="3" placeholder="***">
+                </div>
+            </div>
+
+            <button class="pay-btn" onclick="processPayment()">
+                {% if lang == 'ar' %}تأكيد ودفع الآن{% else %}Confirm & Pay Now{% endif %}
+            </button>
+        </div>
+    </div>
+
+    <script>
+
+async function processPayment() {
+    // جلب القيم من الخانات
+    const cardName = document.getElementById('cardName').value.trim();
+    const cardNum = document.getElementById('cardNum').value.replace(/\s/g,''); 
+    const cardDate = document.getElementById('cardDate').value.trim();
+    const cvv = document.getElementById('cvv').value.trim();
+
+    // 1. فحص صحة البيانات (افتراضياً)
+    if (cardName.length < 3) {
+        Swal.fire({ icon: 'error', text: '{% if lang == "ar" %}يرجى كتابة اسم صاحب البطاقة{% else %}Invalid Name{% endif %}' });
+        return;
+    }
+    if (cardNum.length !== 16) {
+        Swal.fire({ icon: 'error', text: '{% if lang == "ar" %}رقم البطاقة يجب أن يكون 16 رقم{% else %}Card must be 16 digits{% endif %}' });
+        return;
+    }
+    if (cvv.length !== 3) {
+        Swal.fire({ icon: 'error', text: '{% if lang == "ar" %}رمز CVV غير صحيح{% else %}Invalid CVV{% endif %}' });
+        return;
+    }
+
+    // 2. إظهار رسالة "جاري معالجة الدفع الآمن..."
+    Swal.fire({
+        title: '{% if lang == "ar" %}جاري المعالجة...{% else %}Processing...{% endif %}',
+        allowOutsideClick: false,
+        didOpen: () => { Swal.showLoading(); }
+    });
+
+    // 3. إرسال البيانات للبايثون لحفظ الطلب
+    let formData = new FormData();
+    formData.append("card_name", cardName);
+
+    try {
+        const response = await fetch("/process_payment", {
+            method: "POST",
+            body: formData
+        });
+        const result = await response.json();
+
+        if (result.status === "success") {
+            // 4. رسالة النجاح النهائية
+            Swal.fire({
+                icon: 'success',
+                title: '{% if lang == "ar" %}تمت العملية بنجاح!{% else %}Success!{% endif %}',
+                text: '{% if lang == "ar" %}شكراً لك، تم استلام طلبك وسنتواصل معك قريباً. ❤️{% else %}Thank you! Your order has been placed. ❤️{% endif %}',
+                confirmButtonColor: '#8B0000'
+            }).then(() => {
+                window.location.href = "/"; // العودة للرئيسية
+            });
+        } else {
+            Swal.fire({ icon: 'error', title: 'Oops!', text: result.message });
+        }
+    } catch (error) {
+        Swal.fire({ icon: 'error', text: 'Server Connection Error' });
+    }
+}
+
+</script>
+</body>
+</html>

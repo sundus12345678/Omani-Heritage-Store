@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" dir="{{'rtl' if lang=='ar' else 'ltr'}}">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if lang == 'ar' %}تسجيل الدخول{% else %}Login{% endif %}</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { 
+    --oman-red: #8B0000; 
+    --gold: #C5A059; 
+    --sand: #FDF5E6; 
+    --dark-wood: #3E2723;
+}
+
+body {
+    font-family: 'Tajawal', sans-serif;
+    background-color: var(--sand);
+    background-image: url('https://www.transparenttextures.com/patterns/arabesque.png');
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    height: 100vh; 
+    margin: 0;
+}
+
+/* AUTH CARD */
+.auth-card {
+    background: white;
+    padding: 40px;
+    border-radius: 22px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+    width: 380px;
+    border-top: 4px solid var(--oman-red);
+    text-align: center;
+    transition: 0.3s;
+}
+
+.auth-card:hover {
+    transform: translateY(-5px);
+}
+
+/* TITLE */
+h2 {
+    font-family: 'Amiri', serif;
+    color: var(--oman-red);
+    margin-bottom: 25px;
+    letter-spacing: 0.5px;
+}
+
+/* INPUT */
+input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    outline: none;
+    box-sizing: border-box;
+    text-align: start;
+    transition: 0.25s;
+}
+
+input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(197,160,89,0.2);
+}
+
+/* BUTTON */
+.btn-auth {
+    background: var(--oman-red);
+    color: white;
+    border: none;
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-auth:hover {
+    background: var(--gold);
+    color: var(--oman-red);
+    transform: translateY(-2px);
+}
+
+/* SWITCH LINK */
+.switch {
+    margin-top: 20px;
+    font-size: 14px;
+    color: var(--dark-wood);
+}
+
+.switch a {
+    color: var(--oman-red);
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.switch a:hover {
+    color: var(--gold);
+}
+
+/* OPTIONAL: SMALL TEXT */
+.helper-text {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 10px;
+}
+    </style>
+</head>
+
+<body class="{{ 'rtl' if lang=='ar' else 'ltr' }}">
+
+    <div class="auth-card">
+        <h2>{% if lang == 'ar' %}مرحباً بك مجدداً{% else %}Welcome Back{% endif %}</h2>
+        
+        <form action="/login" method="POST">
+            <input type="text" name="username" placeholder="{% if lang == 'ar' %}اسم المستخدم{% else %}Username{% endif %}" required>
+            <input type="password" name="password" placeholder="{% if lang == 'ar' %}كلمة المرور{% else %}Password{% endif %}" required>
+            <button class="btn-auth">
+                {% if lang == 'ar' %}تسجيل الدخول{% else %}Login{% endif %}
+            </button>
+        </form>
+        
+        <div class="switch">
+            {% if lang == 'ar' %}ليس لديك حساب؟{% else %}Don't have an account?{% endif %}
+            <a href="/register">
+                {% if lang == 'ar' %}أنشئ حساباً جديداً{% else %}Register now{% endif %}
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" dir="{{'rtl' if lang=='ar' else 'ltr'}}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t.admin_panel }} - Omani Store</title>
+    
+    <!-- مكتبة الرسوم البيانية -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Bootstrap & Fonts -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Amiri:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <style>
+        :root { 
+            --oman-red: #8B0000; 
+            --gold: #C5A059; 
+            --sand: #f8f1e5; 
+            --dark-brown: #3d2b1f;
+        }
+
+        body { 
+            background-color: var(--sand); 
+            font-family: 'Tajawal', sans-serif; 
+            color: var(--dark-brown);
+        }
+
+        .admin-header {
+            background: white;
+            padding: 20px;
+            border-bottom: 4px solid var(--gold);
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .admin-card {
+            background: white; 
+            border-radius: 15px; 
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            border: 1px solid rgba(197,160,89,0.2);
+        }
+
+        h2, h4 { color: var(--oman-red); font-weight: bold; font-family: 'Amiri', serif; }
+
+        .table thead { background: var(--oman-red); color: white; }
+        .table-hover tbody tr:hover { background-color: rgba(197,160,89,0.1); }
+
+        .btn-oman { background: var(--oman-red); color: white; border-radius: 10px; font-weight: bold; border: none; transition: 0.3s; }
+        .btn-oman:hover { background: var(--gold); color: white; transform: translateY(-2px); }
+
+        .btn-back { border: 2px solid var(--oman-red); color: var(--oman-red); font-weight: bold; border-radius: 10px; }
+        .btn-back:hover { background: var(--oman-red); color: white; }
+
+        .product-img { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd; }
+        
+        /* تنسيق خاص للرسوم البيانية */
+        .chart-container { position: relative; height: 300px; width: 100%; }
+    </style>
+</head>
+<body>
+
+    <div class="admin-header">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="m-0"><i class="fas fa-user-shield"></i> {{ t.admin_panel }}</h2>
+                <p class="text-muted m-0">{% if lang == 'ar' %}لوحة التحكم المركزية{% else %}Central Control Panel{% endif %}</p>
+            </div>
+            <a href="/" class="btn btn-outline-danger font-weight-bold"> <i class="fas fa-store"></i> {{ t.back_to_shop }}</a>
+        </div>
+    </div>
+
+    <div class="container">
+        
+        <!-- 1. الرسوم البيانية -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="admin-card">
+                    <h5 class="text-center mb-3">📈 {% if lang == 'ar' %}تتبع الزوار{% else %}Visitor Trends{% endif %}</h5>
+                    <div class="chart-container"> <canvas id="visitorChart"></canvas> </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="admin-card">
+                    <h5 class="text-center mb-3">📊 {% if lang == 'ar' %}الأكثر مبيعاً{% else %}Top Selling{% endif %}</h5>
+                    <div class="chart-container"> <canvas id="salesChart"></canvas> </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. سجل المبيعات (تم إصلاح اللوكيشن) -->
+        <div class="admin-card">
+    <h4><i class="fas fa-file-invoice-dollar"></i> {% if lang == 'ar' %}سجل العمليات{% else %}Sales Log{% endif %}</h4>
+    <div class="table-responsive">
+        <table class="table table-hover mt-3">
+            <thead>
+                <tr>
+                    <th>{% if lang == 'ar' %}العميل{% else %}Customer{% endif %}</th>
+                    <th>{% if lang == 'ar' %}الموقع{% else %}Location{% endif %}</th>
+                    <th>{% if lang == 'ar' %}المبلغ{% else %}Total{% endif %}</th>
+                    <th>{% if lang == 'ar' %}التاريخ{% else %}Date{% endif %}</th>
+                    <th>{% if lang == 'ar' %}إجراء{% else %}Action{% endif %}</th> <!-- العمود الجديد -->
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in orders %}
+                <tr>
+                    <td><b>{{ o.shipping_name or o.username }}</b><br><small>{{ o.shipping_phone }}</small></td>
+                    <td><span class="badge badge-warning">{{ o.shipping_location or 'N/A' }}</span></td>
+                    <td class="text-success font-weight-bold">{{ o.total_amount }} OMR</td>
+                    <td class="small">{{ o.created_at.strftime('%d/%m/%Y') }}</td>
+                    <td>
+                        <!-- زر الحذف الجديد -->
+                        {# 1. نحدد نص التنبيه في متغير مستقل #}
+{% set msg = 'هل أنت متأكد من الحذف؟' if lang == 'ar' else 'Are you sure you want to delete?' %}
+
+{# 2. نستخدم المتغير داخل الزر #}
+<a href="/delete_order/{{ o.id }}" class="text-danger" onclick="return confirm('{{ msg }}')">
+    <i class="fas fa-trash-alt"></i>
+</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<!-- إضافة منتج جديد -->
+<div class="admin-card">
+
+    <h4>
+        <i class="fas fa-plus-circle"></i>
+
+        {% if lang == 'ar' %}
+            إضافة منتج جديد
+        {% else %}
+            Add New Product
+        {% endif %}
+    </h4>
+
+    <form action="/add_product" method="POST">
+
+        <div class="row">
+
+            <!-- الاسم عربي -->
+            <div class="col-md-6 mb-3">
+                <label>
+                    {% if lang == 'ar' %}
+                        الاسم بالعربي
+                    {% else %}
+                        Arabic Name
+                    {% endif %}
+                </label>
+
+                <input type="text"
+                       name="name_ar"
+                       class="form-control"
+                       required>
+            </div>
+
+            <!-- الاسم إنجليزي -->
+            <div class="col-md-6 mb-3">
+                <label>
+                    {% if lang == 'ar' %}
+                        الاسم بالإنجليزي
+                    {% else %}
+                        English Name
+                    {% endif %}
+                </label>
+
+                <input type="text"
+                       name="name_en"
+                       class="form-control"
+                       required>
+            </div>
+
+            <!-- السعر -->
+            <div class="col-md-4 mb-3">
+                <label>
+                    {% if lang == 'ar' %}
+                        السعر
+                    {% else %}
+                        Price
+                    {% endif %}
+                </label>
+
+                <input type="number"
+                       step="0.1"
+                       name="price"
+                       class="form-control"
+                       required>
+            </div>
+
+            <!-- التصنيف -->
+            <div class="col-md-4 mb-3">
+
+                <label>
+                    {% if lang == 'ar' %}
+                        التصنيف
+                    {% else %}
+                        Category
+                    {% endif %}
+                </label>
+
+                <select name="cat" class="form-control">
+
+                    <option value="male">
+                        {% if lang == 'ar' %}رجالي{% else %}Men{% endif %}
+                    </option>
+
+                    <option value="female">
+                        {% if lang == 'ar' %}نسائي{% else %}Women{% endif %}
+                    </option>
+
+                    <option value="food">
+                        {% if lang == 'ar' %}أطعمة{% else %}Food{% endif %}
+                    </option>
+
+                    <option value="perfume">
+                        {% if lang == 'ar' %}عطور{% else %}Perfume{% endif %}
+                    </option>
+
+                    <option value="home">
+                        {% if lang == 'ar' %}منزل{% else %}Home{% endif %}
+                    </option>
+
+                    <option value="coffee">
+                        {% if lang == 'ar' %}قهوة{% else %}Coffee{% endif %}
+                    </option>
+
+                </select>
+            </div>
+
+            <!-- الصورة -->
+            <div class="col-md-4 mb-3">
+
+                <label>
+                    {% if lang == 'ar' %}
+                        رابط الصورة
+                    {% else %}
+                        Image Path
+                    {% endif %}
+                </label>
+
+                <input type="text"
+                       name="image"
+                       class="form-control"
+                       placeholder="images/test.jpg"
+                       required>
+            </div>
+
+            <!-- الوسوم -->
+            <div class="col-md-12 mb-3">
+
+                <label>
+                    {% if lang == 'ar' %}
+                        الكلمات المفتاحية
+                    {% else %}
+                        Search Tags
+                    {% endif %}
+                </label>
+
+                <textarea name="tags"
+                          class="form-control"
+                          rows="3"></textarea>
+            </div>
+
+        </div>
+
+        <button type="submit" class="btn btn-oman">
+
+            <i class="fas fa-plus"></i>
+
+            {% if lang == 'ar' %}
+                إضافة المنتج
+            {% else %}
+                Add Product
+            {% endif %}
+
+        </button>
+
+    </form>
+
+</div>
+
+        <!-- قسم إدارة المنتجات داخل admin.html -->
+<div class="admin-card">
+    <h4><i class="fas fa-boxes"></i> {% if lang == 'ar' %}إدارة المنتجات{% else %}Inventory Management{% endif %}</h4>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="thead-light">
+                <tr>
+                    <th>{% if lang == 'ar' %}الصورة{% else %}Image{% endif %}</th>
+                    <th>{% if lang == 'ar' %}الاسم{% else %}Name{% endif %}</th>
+                    <th>{% if lang == 'ar' %}السعر{% else %}Price{% endif %}</th>
+                    <th>{% if lang == 'ar' %}الإجراءات{% else %}Actions{% endif %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr>
+                    <td><img src="{{ url_for('static', filename=p.image) }}" class="product-img" style="width:50px; border-radius:8px;"></td>
+                    <td><b>{{ p.name_ar if lang == 'ar' else p.name_en }}</b></td>
+                    <td>{{ p.price }} OMR</td>
+                    <td>
+                        <!-- زر التعديل (أيقونة القلم) -->
+                        <a href="/edit_product/{{ p.id }}" class="btn btn-sm btn-info" title="تعديل">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        
+                        <!-- زر الحذف (أيقونة السلة) -->
+                        <a href="/delete_product/{{ p.id }}" class="btn btn-sm btn-danger" onclick="return confirm('delete?')" title="delete">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">لا توجد منتجات حالياً</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+        <!-- 4. إدارة المستخدمين (تفعيل الحذف) -->
+        <div class="admin-card">
+            <h4><i class="fas fa-users"></i> {% if lang == 'ar' %}المستخدمين المسجلين{% else %}Registered Users{% endif %}</h4>
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr><th>ID</th><th>Username</th><th>Role</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td>#{{ u.id }}</td>
+                            <td>{{ u.username }}</td>
+                            <td><span class="badge {{ 'badge-danger' if u.is_admin else 'badge-primary' }}">{{ 'Admin' if u.is_admin else 'User' }}</span></td>
+                            <td>
+                                {% if not u.is_admin %}
+                                <a href="/delete_user/{{u.id}}" class="text-danger" onclick="return confirm(' Delete this user permanently? ')"><i class="fas fa-user-times"></i></a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const vLabels = JSON.parse('{{ visitor_labels | tojson | safe }}');
+            const vData = JSON.parse('{{ visitor_data | tojson | safe }}');
+            const sLabels = JSON.parse('{{ sales_labels | tojson | safe }}');
+            const sValues = JSON.parse('{{ sales_values | tojson | safe }}');
+
+            new Chart(document.getElementById('visitorChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: vLabels,
+                    datasets: [{ label: 'Visitors', data: vData, borderColor: '#8B0000', backgroundColor: 'rgba(139, 0, 0, 0.1)', fill: true, tension: 0.4 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            new Chart(document.getElementById('salesChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: sLabels,
+                    datasets: [{ label: 'Sales', data: sValues, backgroundColor: '#C5A059' }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+            });
+        });
+    </script>
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

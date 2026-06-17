@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" dir="{{'rtl' if lang=='ar' else 'ltr'}}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        {% if lang == 'ar' %}إنشاء حساب جديد - سوق عمان{% else %}Create Account - Oman Market{% endif %}
+    </title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --oman-red: #8B0000;
+            --gold: #C5A059;
+            --sand: #FDF5E6;
+            --dark-brown: #3E2723;
+            --white: #ffffff;
+        }
+
+        /* BODY - نفس login style */
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--sand);
+            background-image: url('https://www.transparenttextures.com/patterns/arabesque.png');
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* CARD - موحد مع login */
+        .auth-card {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 20px;
+            width: 380px;
+            text-align: center;
+            border-top: 4px solid var(--oman-red);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        /* TITLE */
+        .auth-card h2 {
+            font-family: 'Amiri', serif;
+            color: var(--oman-red);
+            margin-bottom: 10px;
+        }
+
+        .auth-card p {
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        /* INPUT GROUP */
+        .input-group {
+            text-align: start;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: var(--dark-brown);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            outline: none;
+            box-sizing: border-box;
+            background: #fafafa;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--gold);
+            background: white;
+            box-shadow: 0 0 0 2px rgba(197,160,89,0.2);
+        }
+
+        /* BUTTON - نفس login */
+        .btn-auth {
+            width: 100%;
+            padding: 12px;
+            background: var(--oman-red);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-auth:hover {
+            background: var(--gold);
+            color: var(--oman-red);
+        }
+
+        /* SWITCH LINK */
+        .switch {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .switch a {
+            color: var(--oman-red);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .switch a:hover {
+            color: var(--gold);
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="auth-card">
+
+    <h2>
+        {% if lang == 'ar' %}إنشاء حساب{% else %}Create Account{% endif %}
+    </h2>
+
+    <p>
+        {% if lang == 'ar' %}انضم إلى سوق عمان{% else %}Join Oman Market{% endif %}
+    </p>
+
+    <form action="/register" method="POST">
+
+        <div class="input-group">
+            <label>{% if lang == 'ar' %}اسم المستخدم{% else %}Username{% endif %}</label>
+            <input type="text" name="username" minlength="3" placeholder="{% if lang == 'ar' %}اسم المستخدم{% else %}Username{% endif %}" required>
+        </div>
+        <div class="input-group">
+    <label>{% if lang == 'ar' %}رقم الهاتف{% else %}Phone Number{% endif %}</label>
+    <input 
+        type="tel" 
+        name="phone" 
+        placeholder="{% if lang == 'ar' %}مثال: 91234567{% else %}Example: 91234567{% endif %}"
+        pattern="[0-9]{8,12}"
+        required
+    >
+        </div>
+
+        <div class="input-group">
+            <label>{% if lang == 'ar' %}كلمة المرور{% else %}Password{% endif %}</label>
+            <input type="password" name="password" placeholder="••••••••" minlength="6" required>
+        </div>
+
+        <div class="input-group">
+            <label>{% if lang == 'ar' %}تأكيد كلمة المرور{% else %}Confirm Password{% endif %}</label>
+            <input type="password" name="confirm_password" placeholder="••••••••" required>
+        </div>
+        
+
+        <button type="submit" class="btn-auth">
+            {% if lang == 'ar' %}إنشاء الحساب{% else %}Sign Up{% endif %}
+        </button>
+
+    </form>
+
+    <div class="switch">
+        {% if lang == 'ar' %}
+        لديك حساب؟ <a href="/login">تسجيل الدخول</a>
+        {% else %}
+        Already have an account? <a href="/login">Login</a>
+        {% endif %}
+    </div>
+
+</div>
+
+</body>
+</html>

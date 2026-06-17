@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" dir="{{'rtl' if lang=='ar' else 'ltr'}}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{t.title}}</title>
+
+    <!-- 1. استيراد المكتبات والخطوط -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root {
+    --oman-red: #8B0000;
+    --gold: #C5A059;
+    --sand: #FDF5E6;
+    --dark-wood: #3E2723;
+    --white: #ffffff;
+}
+
+/* BODY */
+body {
+    background-color: var(--sand);
+    background-image: url('https://www.transparenttextures.com/patterns/arabesque.png');
+    font-family: 'Tajawal', sans-serif;
+    color: var(--dark-wood);
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+}
+
+/* NAVBAR */
+.navbar {
+    background: var(--oman-red) !important;
+    padding: 15px 30px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    border-bottom: 2px solid var(--gold);
+}
+
+.navbar-brand {
+    font-family: 'Amiri', serif;
+    font-size: 30px;
+    font-weight: bold;
+    color: var(--gold) !important;
+    letter-spacing: 1px;
+}
+
+/* ACTIONS */
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.top-actions button {
+    border: 1px solid var(--gold);
+    background: transparent;
+    color: white;
+    padding: 6px 16px;
+    border-radius: 30px;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.top-actions button:hover {
+    background: var(--gold);
+    color: var(--oman-red);
+    transform: translateY(-2px);
+}
+
+/* USER ICON */
+.user-icon-link {
+    font-size: 24px;
+    color: var(--gold);
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--gold);
+    background: rgba(255, 255, 255, 0.08);
+    transition: all 0.3s ease;
+    text-decoration: none !important;
+}
+
+.user-icon-link:hover {
+    background: var(--gold);
+    color: var(--oman-red);
+    transform: scale(1.1);
+}
+
+/* CART BUTTON */
+.btn-cart-nav {
+    background: var(--gold) !important;
+    color: var(--oman-red) !important;
+    font-weight: bold;
+    border: none !important;
+    border-radius: 20px;
+    padding: 6px 14px;
+}
+
+/* PRODUCT CARD */
+.product-card {
+    background: var(--white);
+    padding: 22px;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    text-align: center;
+    transition: all 0.35s ease;
+    border: 1px solid rgba(197,160,89,0.15);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.product-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    border-color: var(--gold);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.1);
+}
+
+.product-card img {
+    height: 150px;
+    width: 100%;
+    object-fit: contain;
+    margin-bottom: 15px;
+    transition: 0.3s;
+}
+
+.product-card:hover img {
+    transform: scale(1.05);
+}
+
+.product-card h6 {
+    font-family: 'Amiri', serif;
+    font-size: 20px;
+    color: var(--oman-red);
+    min-height: 50px;
+    margin-bottom: 10px;
+}
+
+/* BUTTON */
+.btn-cart {
+    background: var(--oman-red);
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 10px;
+    width: 100%;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-cart:hover {
+    background: var(--gold);
+    color: var(--oman-red);
+    transform: translateY(-2px);
+}
+
+/* CHATBOT */
+#chatButton {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    background: var(--oman-red);
+    color: var(--gold);
+    font-size: 26px;
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 9999;
+    border: 2px solid var(--gold);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    transition: 0.3s;
+}
+
+#chatButton:hover {
+    transform: scale(1.1);
+}
+
+#chatBox {
+    position: fixed;
+    bottom: 95px;
+    right: 25px;
+    width: 320px;
+    background: white;
+    border-radius: 18px;
+    display: none;
+    flex-direction: column;
+    z-index: 9999;
+    border: 1px solid var(--gold);
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+}
+
+.chat-header {
+    background: var(--oman-red);
+    color: var(--gold);
+    padding: 14px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.chat-area {
+    height: 260px;
+    overflow-y: auto;
+    padding: 15px;
+    background: #fdfaf4;
+}
+
+.msg {
+    margin-bottom: 10px;
+    padding: 9px 13px;
+    border-radius: 14px;
+    font-size: 14px;
+    max-width: 85%;
+}
+
+.user-msg {
+    background: var(--oman-red);
+    color: white;
+    align-self: flex-end;
+    margin-left: auto;
+}
+
+.bot-msg {
+    background: #eee;
+    color: #333;
+    align-self: flex-start;
+    margin-right: auto;
+}
+    </style>
+</head>
+
+<body>
+
+    <!-- 1. NAVBAR -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/"> {{t.title}}</a>
+            <div class="top-actions ml-auto">
+                <a href="/?lang=ar"><button>AR</button></a>
+                <a href="/?lang=en"><button>EN</button></a>
+
+                {% if session.get('username') %}
+                    <!-- إضافة أيقونة الأدمن في حالة تسجيل الدخول بحساب أدمن -->
+                    {% if session.get('is_admin') %}
+                        <a href="/admin" class="user-icon-link" title="Admin Panel" style="background: var(--gold); color: var(--oman-red);">
+                            <i class="fas fa-user-shield"></i>
+                        </a>
+                    {% endif %}
+
+                    <span style="color: var(--gold); font-weight: bold;">{{ session['username'] }}</span>
+                    <a href="/logout" class="user-icon-link" title="Logout"><i class="fas fa-sign-out-alt"></i></a>
+                {% else %}
+                    <a href="/login" class="user-icon-link" title="Login"><i class="fas fa-user-circle"></i></a>
+                {% endif %}
+
+                <a href="/cart">
+                    <button class="btn-cart-nav">🛒 {{ 'السلة' if lang=='ar' else 'Cart' }}</button>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 2. SEARCH BOX -->
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <form class="input-group" action="/" method="GET">
+                    <input type="text" name="product" class="form-control" style="border-radius: 30px 0 0 30px; border: 2px solid var(--gold);" placeholder="{{t.placeholder}}" value="{{ request.args.get('product', '') }}">
+                    <div class="input-group-append">
+                        <button class="btn" style="background: var(--oman-red); color: white; border-radius: 0 30px 30px 0; padding: 0 30px;" type="submit">{{t.search}}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. PRODUCTS GRID -->
+    <div class="container mt-5">
+        <div class="row">
+            {% for p in products %}
+            <div class="col-md-4 col-lg-3 mb-4">
+                <div class="product-card">
+                    <div>
+                        <!-- تعديل طريقة الوصول للبيانات لتناسب قاعدة البيانات (النقطة بدلاً من الأقواس) -->
+                        <img src="{{ url_for('static', filename=p.image) }}" alt="Product">
+                        <h6>{% if lang == 'ar' %} {{ p.name_ar }} {% else %} {{ p.name_en }} {% endif %}</h6>
+                        <p class="mb-1"><b>{{ p.price }} OMR</b></p>
+                        
+                        <div class="mb-3">
+                            {% set p_name = p.name_ar if lang == 'ar' else p.name_en %}
+                            <span style="color: var(--gold); cursor: pointer;" onclick="openReviewModal('{{ p_name }}')">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                                <br><small class="text-muted">({% if lang == 'ar' %}التعليقات{% else %}Reviews{% endif %})</small>
+                            </span>
+                        </div>
+                    </div>
+
+                    <form action="/add_to_cart" method="POST">
+                        <input type="hidden" name="name" value="{{ p.name_ar }}">
+                        <button type="submit" class="btn-cart">
+                            {% if lang == 'ar' %}أضف للسلة{% else %}Add to Cart{% endif %}
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- باقي الكود (MODAL, CHATBOT, SCRIPTS) يبقى كما هو دون تغيير -->
+    <!-- 4. MODAL REVIEW -->
+    <div class="modal fade" id="reviewModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 15px; border-top: 5px solid var(--oman-red);">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle" style="font-family: 'Amiri', serif; color: var(--oman-red);"></h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    {% if session.get('username') %}
+                    <div class="p-3 mb-3" style="background: #f9f9f9; border-radius: 10px;">
+                        <h6 class="small font-weight-bold">{% if lang == 'ar' %}شاركنا رأيك{% else %}Write a Review{% endif %}</h6>
+                        <select id="revRating" class="form-control form-control-sm mb-2">
+                            <option value="5">⭐⭐⭐⭐⭐</option><option value="4">⭐⭐⭐⭐</option><option value="3">⭐⭐⭐</option><option value="2">⭐⭐</option><option value="1">⭐</option>
+                        </select>
+                        <textarea id="revComment" class="form-control form-control-sm mb-2" rows="2" placeholder="..."></textarea>
+                        <button class="btn btn-sm btn-block text-white" style="background: var(--oman-red);" onclick="submitReview()">{% if lang == 'ar' %}إرسال{% else %}Send{% endif %}</button>
+                    </div>
+                    {% endif %}
+                    <div id="reviewsList" style="max-height: 250px; overflow-y: auto;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. CHATBOT -->
+    <div id="chatButton" onclick="toggleChat()">💬</div>
+    <div id="chatBox">
+        <div class="chat-header">{% if lang == 'ar' %}مساعد المتجر العماني{% else %}Omani Market Assistant{% endif %}</div>
+        <div class="chat-area d-flex flex-column" id="chatArea"></div>
+        <div class="p-2 border-top d-flex">
+            <input id="chatInput" class="form-control form-control-sm mr-1" placeholder="...">
+            <button onclick="sendMessage()" class="btn btn-sm text-white" style="background: var(--oman-red);">{% if lang == 'ar' %}ارسل{% else %}Send{% endif %}</button>
+        </div>
+    </div>
+
+    <!-- 6. SCRIPTS -->
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+    <script>
+
+    let currentProduct = "";
+
+    // تحديد اللغة
+    const isArabic = "{{ lang }}" === "ar";
+
+    // النصوص الثنائية
+    const TEXT = {
+        loading: isArabic ? "جاري التحميل..." : "Loading...",
+        noComments: isArabic ? "لا توجد تعليقات بعد" : "No comments yet",
+        serverError: isArabic ? "خطأ في السيرفر" : "Server Error",
+        unknownError: isArabic ? "حدث خطأ غير متوقع" : "Unexpected error"
+    };
+
+    // 1. فتح المودال وتحميل التعليقات
+    async function openReviewModal(productName) {
+
+        currentProduct = productName;
+
+        document.getElementById("modalTitle").innerText = productName;
+
+        $('#reviewModal').modal('show');
+
+        loadReviews();
+    }
+
+    // 2. تحميل التعليقات
+    async function loadReviews() {
+
+        const list = document.getElementById("reviewsList");
+
+        list.innerHTML = `
+            <div class='text-center p-2'>
+                <i class='fas fa-spinner fa-spin'></i>
+                <div class="small mt-1">${TEXT.loading}</div>
+            </div>
+        `;
+
+        try {
+
+            const res = await fetch(`/get_reviews/${encodeURIComponent(currentProduct)}`);
+
+            // إذا السيرفر أعطى خطأ
+            if (!res.ok) {
+
+                let errorMsg = TEXT.serverError;
+
+                try {
+                    const errorData = await res.json();
+                    errorMsg = errorData.error || errorMsg;
+                } catch {}
+
+                throw new Error(errorMsg);
+            }
+
+            const reviews = await res.json();
+
+            // إذا لا توجد تعليقات
+            list.innerHTML = reviews.length
+                ? ""
+                : `<p class='text-center text-muted small'>${TEXT.noComments}</p>`;
+
+            // عرض التعليقات
+            reviews.forEach(r => {
+
+                list.innerHTML += `
+                    <div class="border-bottom mb-2 pb-2">
+
+                        <strong class="small">
+                            ${r.username || "User"}
+                        </strong>
+
+                        <span class="text-warning">
+                            ${'⭐'.repeat(r.rating || 0)}
+                        </span>
+
+                        <p class="mb-0 small">
+                            ${r.comment || ""}
+                        </p>
+
+                    </div>
+                `;
+            });
+
+        } catch (e) {
+
+            console.error("DEBUG:", e);
+
+            list.innerHTML = `
+                <p class='text-danger text-center small'>
+                    ⚠️ ${e.message || TEXT.unknownError}
+                </p>
+            `;
+        }
+    }
+
+    // 3. إرسال التعليق (تمت إضافة التحقق من النجاح)
+   async function submitReview() {
+    const commentInput = document.getElementById("revComment");
+    const ratingInput = document.getElementById("revRating");
+    const comment = commentInput.value.trim();
+
+    if (!comment) {
+        Swal.fire(
+            lang === 'ar' ? 'تنبيه' : 'Warning',
+            lang === 'ar' ? 'اكتب تعليقك أولاً' : 'Please write a comment first',
+            'warning'
+        );
+        return;
+    }
+
+    let formData = new FormData();
+    formData.append("name", currentProduct);
+    formData.append("rating", ratingInput.value);
+    formData.append("comment", comment);
+
+    try {
+        const res = await fetch("/add_review", { 
+            method: "POST", 
+            body: formData 
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+
+            // مسح التعليق
+            commentInput.value = "";
+
+            // تحديث التعليقات
+            await loadReviews();
+
+            // رسالة نجاح ثنائية اللغة
+            Swal.fire({ 
+                icon: 'success', 
+                title: lang === 'ar' ? 'تم!' : 'Done!', 
+                text: lang === 'ar' ? 'شكراً لتقييمك' : 'Thanks for your review', 
+                timer: 1500, 
+                showConfirmButton: false 
+            });
+
+        } else {
+
+            Swal.fire(
+                lang === 'ar' ? 'خطأ' : 'Error',
+                data.error || (lang === 'ar' ? 'حدث خطأ ما' : 'Something went wrong'),
+                'error'
+            );
+
+        }
+
+    } catch (e) {
+
+        Swal.fire(
+            lang === 'ar' ? 'خطأ' : 'Error',
+            lang === 'ar' 
+                ? 'تعذر الاتصال بالخادم' 
+                : 'Unable to connect to the server',
+            'error'
+        );
+
+    }
+}
+    // 4. فتح وإغلاق الشات
+    function toggleChat() {
+        let box = document.getElementById("chatBox");
+        box.style.display = (box.style.display === "none" || box.style.display === "") ? "flex" : "none";
+    }
+
+    // 5. إرسال رسالة للشات
+    async function sendMessage() {
+        let input = document.getElementById("chatInput");
+        let area = document.getElementById("chatArea");
+        let msg = input.value.trim();
+        if(!msg) return;
+
+        area.innerHTML += `<div class="msg user-msg">${msg}</div>`;
+        input.value = ""; 
+        area.scrollTop = area.scrollHeight;
+
+        try {
+            let res = await fetch("/chat", {
+                method: "POST",
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `message=${encodeURIComponent(msg)}`
+            });
+            let data = await res.json();
+            area.innerHTML += `<div class="msg bot-msg">${data.reply}</div>`;
+            area.scrollTop = area.scrollHeight;
+        } catch (e) {
+            area.innerHTML += `<div class="msg bot-msg">⚠️ خطأ في الاتصال</div>`;
+        }
+    }
+</script>
+</body>
+</html>

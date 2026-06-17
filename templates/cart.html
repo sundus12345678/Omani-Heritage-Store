@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" dir="{{'rtl' if lang=='ar' else 'ltr'}}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if lang == 'ar' %}سلة المشتريات - سوق عمان{% else %}Cart - Oman Market{% endif %}</title>
+
+    <!-- استيراد الخطوط والأيقونات -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --oman-red: #8B0000;
+            --gold: #C5A059;
+            --sand: #FDF5E6;
+            --dark-brown: #3E2723;
+            --white: #ffffff;
+            --radius: 22px;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--sand) url('https://www.transparenttextures.com/patterns/arabesque.png');
+            margin: 0; padding: 0; color: var(--dark-brown);
+        }
+
+        .cart-container { max-width: 720px; margin: 40px auto; padding: 20px; }
+
+        .title {
+            text-align: center; font-family: 'Amiri', serif; font-size: 34px;
+            color: var(--oman-red); margin-bottom: 30px; padding-bottom: 10px;
+            border-bottom: 2px solid var(--gold);
+        }
+
+        .card {
+            background: var(--white); display: flex; align-items: center;
+            padding: 20px; border-radius: var(--radius); margin-bottom: 18px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+            border-right: 6px solid var(--oman-red);
+            transition: 0.3s;
+        }
+        [dir="ltr"] .card { border-right: none; border-left: 6px solid var(--oman-red); }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+
+        .product-img { width: 90px; height: 90px; object-fit: contain; margin: 0 15px; }
+        .product-info { flex-grow: 1; }
+        .product-info h3 { margin: 0; font-family: 'Amiri', serif; color: var(--oman-red); }
+
+        .btn { border: none; padding: 10px 20px; border-radius: 12px; cursor: pointer; font-weight: bold; text-decoration: none; display: inline-block; transition: 0.3s; }
+        .danger { background: #fff5f5; color: #d32f2f; border: 1px solid #ffcfcf; font-size: 13px; }
+        .danger:hover { background: #d32f2f; color: white; }
+
+        .primary {
+            background: var(--oman-red); color: white; width: 100%; font-size: 18px;
+            margin-top: 20px; padding: 15px; box-shadow: 0 5px 15px rgba(139,0,0,0.2);
+        }
+        .primary:hover { background: var(--gold); color: var(--oman-red); }
+
+        .summary {
+            background: var(--white); margin-top: 30px; padding: 25px;
+            border-radius: var(--radius); text-align: center; border: 2px dashed var(--gold);
+        }
+
+        .back-link { display: block; text-align: center; margin-top: 20px; color: var(--oman-red); font-weight: bold; text-decoration: none; }
+        .empty { text-align: center; padding: 50px; background: white; border-radius: var(--radius); border: 1px solid var(--gold); }
+    </style>
+</head>
+<body>
+
+    <div class="cart-container">
+        <h2 class="title"> {% if lang == "ar" %}سلة المشتريات{% else %}Your Cart{% endif %}</h2>
+
+        {% if items|length == 0 %}
+            <div class="empty">
+                <p style="font-size: 20px;">🛍️ {% if lang == "ar" %}سلتك خالية حالياً..{% else %}Your cart is empty...{% endif %}</p>
+                <a href="/" class="btn" style="background: var(--gold); color: white;">
+                    {% if lang == "ar" %}العودة للمتجر{% else %}Back to Store{% endif %}
+                </a>
+            </div>
+        {% else %}
+            <div class="items">
+                {% for i in items %}
+                <div class="card">
+                    <img src="{{ url_for('static', filename=i.Image) }}" class="product-img">
+                    <div class="product-info">
+                        <h3>{% if lang == "ar" %}{{ i.Name_ar }}{% else %}{{ i.Name_en }}{% endif %}</h3>
+                        <p><b>{{ i.Price }} OMR</b></p>
+                        <a href="/remove/{{ loop.index0 }}" class="btn danger">
+                            <i class="fas fa-trash"></i> {% if lang == "ar" %}حذف{% else %}Remove{% endif %}
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="summary">
+                <h3>
+                    {% if lang == "ar" %}إجمالي المبلغ{% else %}Total Amount{% endif %}: 
+                    <span style="color: var(--oman-red);">{{ total }} OMR</span>
+                </h3>
+                <button class="btn primary" onclick="handleCheckout()">
+                    <i class="fas fa-credit-card"></i> {% if lang == "ar" %}إتمام عملية الشراء{% else %}Proceed to Checkout{% endif %}
+                </button>
+            </div>
+            
+            <a href="/" class="back-link">{% if lang == "ar" %}⬅ العودة للتسوق{% else %}⬅ Back to Shopping{% endif %}</a>
+        {% endif %}
+    </div>
+
+    <!-- مكتبة التنبيهات -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+function handleCheckout() {
+    // حل مشكلة الـ Error: وضعنا القيمة داخل نص ثم قارناه
+    const userSession = "{{ session.get('username', '') }}";
+    const isLoggedIn = userSession !== "";
+    
+    if (isLoggedIn) {
+        // إذا كان مسجل دخول
+        window.location.href = "/shipping";
+    } else {
+        // إذا لم يكن مسجل دخول
+        Swal.fire({
+            title: "{% if lang == 'ar' %}تنبيه!{% else %}Attention!{% endif %}",
+            text: "{% if lang == 'ar' %}يجب عليك تسجيل الدخول أولاً لإتمام عملية الشراء{% else %}You must log in first to complete your purchase{% endif %}",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#8B0000",
+            cancelButtonColor: "#C5A059",
+            confirmButtonText: "{% if lang == 'ar' %}تسجيل الدخول{% else %}Login Now{% endif %}",
+            cancelButtonText: "{% if lang == 'ar' %}إلغاء{% else %}Cancel{% endif %}",
+            background: "#FDF5E6"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = "/login";
+            }
+        });
+    }
+}
+</script>
+</body>
+</html>

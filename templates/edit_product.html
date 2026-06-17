@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" dir="{{'rtl' if lang=='ar' else 'ltr'}}">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ 'تعديل منتج' if lang=='ar' else 'Edit Product' }}</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Amiri:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+    --oman-red: #8B0000; 
+    --gold: #C5A059; 
+    --sand: #f8f1e5; 
+    --dark-brown: #3d2b1f;
+}
+
+body { 
+    background-color: var(--sand); 
+    font-family: 'Tajawal', sans-serif; 
+    padding: 40px;
+    color: var(--dark-brown);
+}
+
+/* CARD */
+.edit-card { 
+    background: white; 
+    border-radius: 22px; 
+    padding: 42px; 
+    border-top: 6px solid var(--oman-red); 
+    box-shadow: 0 15px 35px rgba(0,0,0,0.12); 
+    max-width: 800px; 
+    margin: auto;
+    transition: 0.3s;
+}
+
+.edit-card:hover {
+    transform: translateY(-5px);
+}
+
+/* TITLE */
+h2 { 
+    font-family: 'Amiri', serif; 
+    color: var(--oman-red); 
+    margin-bottom: 30px; 
+    text-align: center;
+    letter-spacing: 0.5px;
+}
+
+/* LABEL */
+label { 
+    font-weight: bold; 
+    color: var(--dark-brown); 
+    margin-bottom: 6px;
+    display: block;
+}
+
+/* INPUT */
+.form-control { 
+    border-radius: 12px; 
+    padding: 12px; 
+    border: 1px solid #ddd;
+    transition: 0.25s;
+}
+
+.form-control:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(197,160,89,0.2);
+}
+
+/* BUTTON */
+.btn-save { 
+    background: var(--oman-red); 
+    color: white; 
+    border-radius: 12px; 
+    font-weight: bold; 
+    padding: 13px; 
+    transition: all 0.3s ease; 
+    border: none; 
+    width: 100%;
+    margin-top: 15px;
+}
+
+.btn-save:hover { 
+    background: var(--gold); 
+    color: var(--oman-red);
+    transform: translateY(-2px); 
+}
+
+/* OPTIONAL: BACK BUTTON */
+.btn-back {
+    display: inline-block;
+    margin-bottom: 20px;
+    background: white;
+    color: var(--oman-red);
+    border: 2px solid var(--oman-red);
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.btn-back:hover {
+    background: var(--oman-red);
+    color: white;
+}
+
+/* FORM SPACING */
+.form-group {
+    margin-bottom: 18px;
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="edit-card">
+            <h2><i class="fas fa-edit"></i> {{ 'تعديل بيانات المنتج' if lang=='ar' else 'Edit Product Details' }}</h2>
+            <form method="POST">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label>{{ 'الاسم بالعربي' if lang=='ar' else 'Name (AR)' }}</label>
+                        <input type="text" name="name_ar" class="form-control" value="{{ p.name_ar }}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label>{{ 'الاسم بالإنجليزي' if lang=='ar' else 'Name (EN)' }}</label>
+                        <input type="text" name="name_en" class="form-control" value="{{ p.name_en }}" required>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label>{{ 'السعر' if lang=='ar' else 'Price' }} (OMR)</label>
+                        <input type="number" name="price" class="form-control" value="{{ p.price }}" step="0.1" required>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label>{{ 'الفئة' if lang=='ar' else 'Category' }}</label>
+                        <select name="cat" class="form-control">
+                            <option value="men" {% if p.category == 'men' %}selected{% endif %}>Men</option>
+                            <option value="women" {% if p.category == 'women' %}selected{% endif %}>Women</option>
+                            <option value="perfume" {% if p.category == 'perfume' %}selected{% endif %}>Perfume</option>
+                            <option value="food" {% if p.category == 'food' %}selected{% endif %}>Food</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label>{{ 'رابط الصورة' if lang=='ar' else 'Image Path' }}</label>
+                        <input type="text" name="image" class="form-control" value="{{ p.image }}" required>
+                    </div>
+                    <div class="col-md-12 mb-3">
+                        <label>{{ 'الوسوم (Tags)' if lang=='ar' else 'Search Tags' }}</label>
+                        <input type="text" name="tags" class="form-control" value="{{ p.tags }}">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-save mt-3 shadow">{{ 'حفظ التعديلات' if lang=='ar' else 'Save Changes' }}</button>
+                <div class="text-center mt-3">
+                    <a href="/admin" class="text-muted">{{ 'إلغاء' if lang=='ar' else 'Cancel' }}</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" dir="{{'rtl' if lang=='ar' else 'ltr'}}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% if lang == 'ar' %}
+        بيانات الشحن - متجر العماني
+        {% else %}
+        Shipping Details - Omani Store
+        {% endif %}
+    </title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- SweetAlert -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root{
+            --oman-red:#8B0000;
+            --gold:#C5A059;
+            --sand:#FDF5E6;
+            --dark:#3E2723;
+            --white:#fff;
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body{
+            font-family:'Tajawal',sans-serif;
+            background:
+            linear-gradient(rgba(253,245,230,0.92),rgba(253,245,230,0.92)),
+            url('https://www.transparenttextures.com/patterns/arabesque.png');
+
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            padding:30px;
+            color:var(--dark);
+        }
+
+        .shipping-box{
+            width:100%;
+            max-width:560px;
+            background:var(--white);
+            border-radius:28px;
+            overflow:hidden;
+            box-shadow:0 15px 40px rgba(0,0,0,0.12);
+            border:1px solid rgba(197,160,89,0.2);
+            animation:fadeUp .5s ease;
+        }
+
+        @keyframes fadeUp{
+            from{
+                opacity:0;
+                transform:translateY(25px);
+            }
+            to{
+                opacity:1;
+                transform:translateY(0);
+            }
+        }
+
+        .top-bar{
+            background:linear-gradient(135deg,var(--oman-red),#a30000);
+            padding:28px;
+            text-align:center;
+            color:white;
+        }
+
+        .top-bar h2{
+            font-family:'Amiri',serif;
+            font-size:38px;
+            margin-bottom:8px;
+        }
+
+        .top-bar p{
+            opacity:.9;
+            font-size:15px;
+        }
+
+        .content{
+            padding:35px;
+        }
+
+        .input-group{
+            margin-bottom:22px;
+        }
+
+        .input-group label{
+            display:block;
+            margin-bottom:10px;
+            font-weight:700;
+            color:var(--oman-red);
+            font-size:15px;
+        }
+
+        .input-box{
+            position:relative;
+        }
+
+        .input-box i{
+            position:absolute;
+            top:50%;
+            transform:translateY(-50%);
+            color:var(--gold);
+            font-size:16px;
+        }
+
+        html[dir="rtl"] .input-box i{
+            right:15px;
+        }
+
+        html[dir="ltr"] .input-box i{
+            left:15px;
+        }
+
+        .input-box input,
+        .input-box select{
+            width:100%;
+            padding:15px 18px;
+            border-radius:16px;
+            border:2px solid #eee;
+            background:#fafafa;
+            font-size:15px;
+            transition:.3s;
+            font-family:'Tajawal',sans-serif;
+        }
+
+        html[dir="rtl"] .input-box input,
+        html[dir="rtl"] .input-box select{
+            padding-right:45px;
+        }
+
+        html[dir="ltr"] .input-box input,
+        html[dir="ltr"] .input-box select{
+            padding-left:45px;
+        }
+
+        .input-box input:focus,
+        .input-box select:focus{
+            border-color:var(--gold);
+            background:white;
+            outline:none;
+            box-shadow:0 0 0 4px rgba(197,160,89,.15);
+        }
+
+        .submit-btn{
+            width:100%;
+            border:none;
+            background:linear-gradient(135deg,var(--oman-red),#b00000);
+            color:white;
+            padding:17px;
+            border-radius:18px;
+            font-size:18px;
+            font-weight:700;
+            cursor:pointer;
+            transition:.3s;
+            margin-top:10px;
+            box-shadow:0 8px 20px rgba(139,0,0,.25);
+        }
+
+        .submit-btn:hover{
+            transform:translateY(-3px);
+            background:linear-gradient(135deg,var(--gold),#d4af67);
+            color:var(--oman-red);
+        }
+
+        .submit-btn i{
+            margin-inline-end:8px;
+        }
+
+        .back-btn{
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            gap:8px;
+            margin-top:22px;
+            text-decoration:none;
+            color:var(--oman-red);
+            font-weight:700;
+            transition:.3s;
+        }
+
+        .back-btn:hover{
+            color:var(--gold);
+            transform:translateX(-2px);
+        }
+
+        .info-note{
+            background:#fff8eb;
+            border:1px solid rgba(197,160,89,.3);
+            padding:14px;
+            border-radius:14px;
+            margin-bottom:25px;
+            font-size:14px;
+            color:#6d4c41;
+            line-height:1.7;
+        }
+
+        @media(max-width:600px){
+
+            .content{
+                padding:25px;
+            }
+
+            .top-bar h2{
+                font-size:30px;
+            }
+
+            .submit-btn{
+                font-size:16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="shipping-box">
+    <div class="top-bar">
+        <h2>{% if lang == 'ar' %}بيانات الشحن 🚚{% else %}Shipping Information 🚚{% endif %}</h2>
+        <p>{% if lang == 'ar' %}يرجى تعبئة بيانات الاستلام بشكل صحيح{% else %}Please fill your delivery details correctly{% endif %}</p>
+    </div>
+
+    <div class="content">
+        <div class="info-note">
+            {% if lang == 'ar' %}سيتم استخدام رقم التواصل للتأكيد على الطلب والتوصيل.{% else %}Your phone number will be used for order confirmation.{% endif %}
+        </div>
+
+        <form id="shippingForm" action="/shipping" method="POST">
+            <!-- الاسم -->
+            <div class="input-group">
+                <label>{% if lang == 'ar' %}الاسم الكامل{% else %}Full Name{% endif %}</label>
+                <div class="input-box">
+                    <i class="fas fa-user"></i>
+                    <input type="text" name="name" id="custName" required placeholder="{% if lang == 'ar' %}أحمد البلوشي{% else %}Ahmed Al Balushi{% endif %}">
+                </div>
+            </div>
+
+            <!-- الهاتف -->
+            <div class="input-group">
+                <label>{% if lang == 'ar' %}رقم التواصل{% else %}Phone Number{% endif %}</label>
+                <div class="input-box">
+                    <i class="fas fa-phone"></i>
+                    <input type="tel" name="phone" id="custPhone" maxlength="8" required placeholder="9xxxxxxx">
+                </div>
+            </div>
+
+            <!-- المحافظة -->
+            <div class="input-group">
+                <label>{% if lang == 'ar' %}المحافظة{% else %}Governorate{% endif %}</label>
+                <div class="input-box">
+                    <i class="fas fa-location-dot"></i>
+                    <select name="location" id="custLocation" required>
+                        <option value="">{% if lang == 'ar' %}اختر المحافظة{% else %}Select Governorate{% endif %}</option>
+                        <option value="Muscat">مسقط | Muscat</option>
+                        <option value="Dhofar">ظفار | Dhofar</option>
+                        <option value="Musandam">مسندم | Musandam</option>
+                        <option value="Al Buraimi">البريمي | Al Buraimi</option>
+                        <option value="Al Dakhiliyah">الداخلية | Al Dakhiliyah</option>
+                        <option value="North Al Batinah">شمال الباطنة | North Al Batinah</option>
+                        <option value="South Al Batinah">جنوب الباطنة | South Al Batinah</option>
+                        <option value="North Al Sharqiyah">شمال الشرقية | North Al Sharqiyah</option>
+                        <option value="South Al Sharqiyah">جنوب الشرقية | South Al Sharqiyah</option>
+                        <option value="Al Wusta">الوسطى | Al Wusta</option>
+                        <option value="Al Dhahirah">الظاهرة | Al Dhahirah</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- العنوان -->
+            <div class="input-group">
+                <label>{% if lang == 'ar' %}العنوان التفصيلي{% else %}Detailed Address{% endif %}</label>
+                <div class="input-box">
+                    <i class="fas fa-map-location-dot"></i>
+                    <input type="text" name="address" id="custAddress" placeholder="{% if lang == 'ar' %}الشارع / رقم المنزل / الحي{% else %}Street / House Number{% endif %}">
+                </div>
+            </div>
+
+            <button type="button" class="submit-btn" onclick="handleCheckout()">
+                <i class="fas fa-credit-card"></i>
+                {% if lang == "ar" %}الاستمرار للدفع{% else %}Continue to Payment{% endif %}
+            </button>
+        </form>
+
+        <a href="/" class="back-btn">
+            <i class="fas fa-arrow-left"></i>
+            {% if lang == "ar" %}العودة للتسوق{% else %}Back to Shopping{% endif %}
+        </a>
+    </div>
+</div>
+<script>
+
+function handleCheckout(){
+
+    const name = document.getElementById("custName").value.trim();
+    const phone = document.getElementById("custPhone").value.trim();
+    const location = document.getElementById("custLocation").value;
+
+    if(!name || !phone || !location){
+
+        Swal.fire({
+            icon:'warning',
+            title:'{% if lang == "ar" %}تنبيه{% else %}Attention{% endif %}',
+            text:'{% if lang == "ar" %}يرجى تعبئة جميع الحقول المطلوبة{% else %}Please fill all required fields{% endif %}',
+            confirmButtonColor:'#8B0000'
+        });
+
+        return;
+    }
+
+    // تحقق رقم عماني
+    if(phone.length !== 8 || !/^[79]/.test(phone)){
+
+        Swal.fire({
+            icon:'error',
+            title:'{% if lang == "ar" %}رقم غير صحيح{% else %}Invalid Number{% endif %}',
+            text:'{% if lang == "ar" %}رقم الهاتف يجب أن يتكون من 8 أرقام ويبدأ بـ 7 أو 9{% else %}Phone number must be 8 digits and start with 7 or 9{% endif %}',
+            confirmButtonColor:'#8B0000'
+        });
+
+        return;
+    }
+
+    Swal.fire({
+        icon:'success',
+        title:'{% if lang == "ar" %}تم حفظ البيانات{% else %}Information Saved{% endif %}',
+        text:'{% if lang == "ar" %}سيتم تحويلك لصفحة الدفع{% else %}Redirecting to checkout{% endif %}',
+        confirmButtonColor:'#8B0000',
+        timer:1500,
+        showConfirmButton:false
+    });
+
+    setTimeout(()=>{
+        document.getElementById("shippingForm").submit();
+    },1500);
+}
+
+</script>
+
+</body>
+</html>
